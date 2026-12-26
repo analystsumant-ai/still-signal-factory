@@ -19,6 +19,8 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
+    env:
+      HAS_RCLONE: ${{ secrets.RCLONE_CONFIG != '' }}
 
     steps:
       - name: Checkout repository
@@ -61,3 +63,13 @@ jobs:
           name: still-signal-videos
           path: output/*.mp4
           retention-days: 14
+
+      - name: Upload rendered videos to Google Drive
+        if: env.HAS_RCLONE == 'true'
+        env:
+          RCLONE_CONFIG_CONTENT: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y rclone
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONFIG_CONTENT" > ~/.config/rclone/rclone.conf
+          rclone copy output/ gdrive: --include "*.mp4" --drive-root-folder-id 1vVxW9gZIxgs4NJJkeO-yc6Bw_NIPEjZT -v

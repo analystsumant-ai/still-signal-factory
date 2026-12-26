@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
+  interpolate,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -9,6 +10,8 @@ import {
 import { EpisodeData, Scene } from "./types";
 import { StickFigureLayer } from "./components/StickFigureLayer";
 import { PowerCaption } from "./components/PowerCaption";
+
+const CROSSFADE_FRAMES = 6;
 
 export const StillSignalVideo: React.FC<EpisodeData> = ({
   watermark,
@@ -21,42 +24,102 @@ export const StillSignalVideo: React.FC<EpisodeData> = ({
   const { fps } = useVideoConfig();
   const currentTime = frame / fps;
 
-  const activeScene: Scene | undefined =
-    scenes.find((s) => currentTime >= s.start && currentTime < s.end) ??
-    scenes[scenes.length - 1];
+  const visibleScenes = scenes
+    .map((scene, index) => ({ scene, index }))
+    .filter(({ scene, index }) => {
+      const startFrame = Math.round(scene.start * fps);
+      const endFrame = Math.round(scene.end * fps);
+      const isLast = index === scenes.length - 1;
+      const tailExtend = isLast ? 1 : CROSSFADE_FRAMES;
+      return frame >= startFrame && frame < endFrame + tailExtend;
+    });
 
-  const sceneFrame = activeScene
-    ? Math.max(0, frame - Math.round(activeScene.start * fps))
-    : 0;
+  const activeFallback: Scene | undefined =
+    visibleScenes.length === 0 ? scenes[scenes.length - 1] : undefined;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000000" }}>
-      {audioFile && audioFile.trim().length > 0 ? (
-        <Audio src={staticFile(audioFile)} />
-      ) : null}
+      {visibleScenes.map(({ scene, index }) => {
+        const startFrame = Math.round(scene.start * fps);
+        const endFrame = Math.round(scene.end * fps);
+        const sceneFrame = Math.max(0, frame - startFrame);
+        const sceneDurationFrames = Math.max(1, endFrame - startFrame);
 
-      {musicFile && musicFile.trim().length > 0 ? (
-        <Audio src={staticFile(musicFile)} volume={0.08} />
-      ) : null}
+        const isIncoming = index > 0 && sceneFrame < CROSSFADE_FRAMES;
+        const opacity = isIncoming
+          ? interpolate(sceneFrame, [0, CROSSFADE_FRAMES], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            })
+          : 1;
 
-      {activeScene ? (
-        <>
+        const entranceScale = isIncoming
+          ? interpolate(sceneFrame, [0, CROSSFADE_FRAMES], [0.97, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            })
+          : 1;
+
+        return (
+          <AbsoluteFill
+            key={scene.id}
+            style={{
+              opacity,
+              transform: `scale(${entranceScale})`,
+            }}
+          >
+            <StickFigureLayer
+              color={scene.color}
+              shadowColor={scene.shadowColor}
+              foregroundPose={scene.foregroundPose}
+              shadowMetaphor={scene.shadowMetaphor}
+              sceneFrame={sceneFrame}
+              sceneDurationFrames={sceneDurationFrames}
+            />
+            <PowerCaption
+              captionWords={scene.captionWords}
+              highlightWord={scene.highlightWord}
+              color={scene.color}
+              sceneFrame={sceneFrame}
+              sceneStart={scene.start}
+              sceneEnd={scene.end}
+              currentTime={currentTime}
+              voiceWords={voiceWords}
+            />
+          </AbsoluteFill>
+        );
+      })}
+
+      {activeFallback ? (
+        <AbsoluteFill>
           <StickFigureLayer
-            color={activeScene.color}
-            shadowColor={activeScene.shadowColor}
-            foregroundPose={activeScene.foregroundPose}
-            shadowMetaphor={activeScene.shadowMetaphor}
-            sceneFrame={sceneFrame}
+            color={activeFallback.color}
+            shadowColor={activeFallback.shadowColor}
+            foregroundPose={activeFallback.foregroundPose}
+            shadowMetaphor={activeFallback.shadowMetaphor}
+            sceneFrame={Math.max(
+              0,
+              frame - Math.round(activeFallback.start * fps)
+            )}
+            sceneDurationFrames={Math.max(
+              1,
+              Math.round((activeFallback.end - activeFallback.start) * fps)
+            )}
           />
           <PowerCaption
-            captionWords={activeScene.captionWords}
-            highlightWord={activeScene.highlightWord}
-            color={activeScene.color}
-            sceneFrame={sceneFrame}
+            captionWords={activeFallback.captionWords}
+            highlightWord={activeFallback.highlightWord}
+            color={activeFallback.color}
+            sceneFrame={Math.max(
+              0,
+              frame - Math.round(activeFallback.start * fps)
+            )}
+            sceneStart={activeFallback.start}
+            sceneEnd={activeFallback.end}
             currentTime={currentTime}
             voiceWords={voiceWords}
           />
-        </>
+        </AbsoluteFill>
       ) : null}
 
       {watermark ? (
@@ -77,6 +140,14 @@ export const StillSignalVideo: React.FC<EpisodeData> = ({
         >
           {watermark}
         </div>
+      ) : null}
+
+      {audioFile && audioFile.trim().length > 0 ? (
+        <Audio src={staticFile(audioFile)} />
+      ) : null}
+
+      {musicFile && musicFile.trim().length > 0 ? (
+        <Audio src={staticFile(musicFile)} volume={0.08} />
       ) : null}
     </AbsoluteFill>
   );

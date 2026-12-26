@@ -7,6 +7,8 @@ interface PowerCaptionProps {
   highlightWord: string;
   color: string;
   sceneFrame: number;
+  sceneStart: number;
+  sceneEnd: number;
   currentTime: number;
   voiceWords?: WordTiming[];
 }
@@ -20,20 +22,47 @@ export const PowerCaption: React.FC<PowerCaptionProps> = ({
   highlightWord,
   color,
   sceneFrame,
+  sceneStart,
+  sceneEnd,
   currentTime,
   voiceWords,
 }) => {
-  const opacity = interpolate(sceneFrame, [0, 10], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  const translateY = interpolate(sceneFrame, [0, 10], [18, 0], {
+  const containerTranslateY = interpolate(sceneFrame, [0, 6], [12, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   const normalizedHighlight = normalizeWord(highlightWord);
+
+  // Find the trigger timing for highlightWord within the active scene window
+  const matchedTriggerWord = voiceWords?.find(
+    (vw) =>
+      normalizeWord(vw.word) === normalizedHighlight &&
+      vw.start >= sceneStart - 0.1 &&
+      vw.start <= sceneEnd + 0.1
+  );
+
+  const triggerActivated = matchedTriggerWord
+    ? currentTime >= matchedTriggerWord.start
+    : sceneFrame >= 6;
+
+  const triggerElapsed = matchedTriggerWord
+    ? Math.max(0, currentTime - matchedTriggerWord.start)
+    : Math.max(0, (sceneFrame - 6) / 30);
+
+  const highlightPopScale = triggerActivated
+    ? interpolate(triggerElapsed, [0, 0.12, 0.24], [0.94, 1.09, 1.03], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
+
+  const highlightSlideY = triggerActivated
+    ? interpolate(triggerElapsed, [0, 0.14], [8, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
 
   return (
     <div
@@ -47,9 +76,9 @@ export const PowerCaption: React.FC<PowerCaptionProps> = ({
         justifyContent: "center",
         alignItems: "center",
         gap: "18px",
-        opacity,
-        transform: `translateY(${translateY}px)`,
-        fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        transform: `translateY(${containerTranslateY}px)`,
+        fontFamily:
+          "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         fontSize: "52px",
         fontWeight: 600,
         letterSpacing: "-0.02em",
@@ -73,12 +102,16 @@ export const PowerCaption: React.FC<PowerCaptionProps> = ({
           );
 
         const glowStrength = isHighlight
-          ? isCurrentlySpoken
+          ? triggerActivated || isCurrentlySpoken
             ? `0 0 28px ${color}, 0 0 12px ${color}`
             : `0 0 18px ${color}99`
           : isCurrentlySpoken
           ? "0 0 12px rgba(230,230,230,0.45)"
           : "none";
+
+        const wordTransform = isHighlight
+          ? `translateY(${highlightSlideY}px) scale(${highlightPopScale})`
+          : "scale(1)";
 
         return (
           <span
@@ -86,7 +119,7 @@ export const PowerCaption: React.FC<PowerCaptionProps> = ({
             style={{
               color: isHighlight ? color : "#E6E6E6",
               textShadow: glowStrength,
-              transform: isHighlight && isCurrentlySpoken ? "scale(1.06)" : "scale(1)",
+              transform: wordTransform,
               display: "inline-block",
             }}
           >
