@@ -1,0 +1,241 @@
+{
+  "id": "ep01_demo",
+  "title": "The Price of Looking Rich",
+  "watermark": "Stick Banter",
+  "durationInSeconds": 12.512,
+  "scenes": [
+    {
+      "id": "scene_1",
+      "start": 0.0,
+      "end": 4.362,
+      "color": "#22FF88",
+      "foregroundPose": "looking_phone",
+      "shadowMetaphor": "empty_wallet",
+      "captionWords": [
+        "chasing",
+        "easy",
+        "money"
+      ],
+      "highlightWord": "money",
+      "narration": "Why some people stay broke chasing easy money while ignoring every real skill."
+    },
+    {
+      "id": "scene_2",
+      "start": 4.362,
+      "end": 8.463,
+      "color": "#4D8DFF",
+      "foregroundPose": "hands_on_head",
+      "shadowMetaphor": "heavy_weight",
+      "captionWords": [
+        "buying",
+        "fake",
+        "status"
+      ],
+      "highlightWord": "status",
+      "narration": "They spend tomorrow's freedom just to buy fake status in front of strangers."
+    },
+    {
+      "id": "scene_3",
+      "start": 8.463,
+      "end": 12.512,
+      "color": "#FF3B5C",
+      "foregroundPose": "standing_calm",
+      "shadowMetaphor": "watching_eye",
+      "captionWords": [
+        "quiet",
+        "wealth",
+        "wins"
+      ],
+      "highlightWord": "wins",
+      "narration": "Real leverage is invisible. Quiet wealth always wins in the end."
+    }
+  ],
+  "audioFile": "audio/ep01_demo.mp3",
+  "voiceWords": [
+    {
+      "word": "Why",
+      "start": 0.1,
+      "end": 0.325
+    },
+    {
+      "word": "some",
+      "start": 0.338,
+      "end": 0.525
+    },
+    {
+      "word": "people",
+      "start": 0.537,
+      "end": 0.863
+    },
+    {
+      "word": "stay",
+      "start": 0.875,
+      "end": 1.113
+    },
+    {
+      "word": "broke",
+      "start": 1.125,
+      "end": 1.425
+    },
+    {
+      "word": "chasing",
+      "start": 1.438,
+      "end": 1.85
+    },
+    {
+      "word": "easy",
+      "start": 1.863,
+      "end": 2.125
+    },
+    {
+      "word": "money",
+      "start": 2.138,
+      "end": 2.487
+    },
+    {
+      "word": "while",
+      "start": 2.513,
+      "end": 2.675
+    },
+    {
+      "word": "ignoring",
+      "start": 2.688,
+      "end": 3.138
+    },
+    {
+      "word": "every",
+      "start": 3.15,
+      "end": 3.375
+    },
+    {
+      "word": "real",
+      "start": 3.388,
+      "end": 3.6
+    },
+    {
+      "word": "skill",
+      "start": 3.612,
+      "end": 4.0
+    },
+    {
+      "word": "They",
+      "start": 4.362,
+      "end": 4.55
+    },
+    {
+      "word": "spend",
+      "start": 4.562,
+      "end": 4.85
+    },
+    {
+      "word": "tomorrow's",
+      "start": 4.862,
+      "end": 5.3
+    },
+    {
+      "word": "freedom",
+      "start": 5.312,
+      "end": 5.75
+    },
+    {
+      "word": "just",
+      "start": 5.8,
+      "end": 6.025
+    },
+    {
+      "word": "to",
+      "start": 6.037,
+      "end": 6.088
+    },
+    {
+      "word": "buy",
+      "start": 6.1,
+      "end": 6.25
+    },
+    {
+      "word": "fake",
+      "start": 6.263,
+      "end": 6.537
+    },
+    {
+      "word": "status",
+      "start": 6.55,
+      "end": 7.0
+    },
+    {
+      "word": "in",
+      "start": 7.013,
+      "end": 7.088
+    },
+    {
+      "word": "front",
+      "start": 7.1,
+      "end": 7.325
+    },
+    {
+      "word": "of",
+      "start": 7.338,
+      "end": 7.4
+    },
+    {
+      "word": "strangers",
+      "start": 7.412,
+      "end": 8.1
+    },
+    {
+      "word": "Real",
+      "start": 8.463,
+      "end": 8.762
+    },
+    {
+      "word": "leverage",
+      "start": 8.775,
+      "end": 9.162
+    },
+    {
+      "word": "is",
+      "start": 9.175,
+      "end": 9.262
+    },
+    {
+      "word": "invisible",
+      "start": 9.275,
+      "end": 9.825
+    },
+    {
+      "word": "Quiet",
+      "start": 10.188,
+      "end": 10.575
+    },
+    {
+      "word": "wealth",
+      "start": 10.588,
+      "end": 10.838
+    },
+    {
+      "word": "always",
+      "start": 10.863,
+      "end": 11.275
+    },
+    {
+      "word": "wins",
+      "start": 11.287,
+      "end": 11.525
+    },
+    {
+      "word": "in",
+      "start": 11.537,
+      "end": 11.6
+    },
+    {
+      "word": "the",
+      "start": 11.613,
+      "end": 11.7
+    },
+    {
+      "word": "end",
+      "start": 11.713,
+      "end": 12.012
+    }
+  ]
+}
